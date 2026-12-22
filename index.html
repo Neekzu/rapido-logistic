@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="description" content="Teil- und Komplettladungen ab 3.000 kg: Stahlprofile, Maschinen und Anlagen direkt vom Sauerland ins Ruhrgebiet und nach Norddeutschland."><link rel="icon" href="Icon.svg" type="image/svg+xml"><script>{const d=new Date(),h=(d.getUTCHours()+d.getUTCMinutes()/60)-11.5,n=(d-Date.UTC(d.getUTCFullYear(),0,1))/864e5;if(Math.abs(h)>6.1-2.2*Math.cos((n+10)/58.1))document.documentElement.dataset.night=""}</script><meta name="theme-color" content="#0d1013"><title>rapido-logistic GmbH · Direktverkehr aus Arnsberg</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="rapido.css"></head>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M2 12H21M14 5L21 12L14 19"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 22V3M5 10L12 3L19 10"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M2 8H21L16 3M22 16H3L8 21"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M1 7H23M1 16H23"/></symbol><symbol id="i-cross" viewBox="0 0 24 24"><path d="M4 4L20 20M4 20L20 4"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M2 12H22M12 2V22"/></symbol><symbol id="i-login" viewBox="0 0 24 24"><path d="M12 3H21V21H12M2 12H15L9 6M15 12L9 18"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4L19 12L6 20Z"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M22 12H3M10 5L3 12L10 19"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 2V22M5 15L12 22L19 15"/></symbol><symbol id="i-zoom" viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2V5M12 19V22M2 12H5M19 12H22M5 5L7 7M17 17L19 19M5 19L7 17M17 7L19 5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4A8.5 8.5 0 1 0 20 14.5Z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3H10L12 8L9.5 10A12 12 0 0 0 14 14.5L16 12L21 14V18A3 3 0 0 1 18 21A15 15 0 0 1 3 6A3 3 0 0 1 6 3Z"/></symbol></defs></svg>
+<header><a href="#start" aria-label="rapido-logistic Startseite"><img src="Wing.svg#nacht" alt="rapido-logistic"></a>
+<nav id="links"><a href="#actros">Fuhrpark</a><a href="#leistungen">Leistungen</a><a href="#fahrer">Fahrer werden</a><a href="#portal">Strecken</a></nav>
+<div class="row"><a class="login" href="tel:+4929324959000" aria-label="Disposition anrufen, 02932 4959000"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span>02932 4959000</span></a><button id="menu" class="square" aria-label="Menü" aria-expanded="false" aria-controls="links"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button></div></header>
+<main id="start">
+<div class="hero"><div class="scene" aria-hidden="true"><canvas id="road"></canvas><video id="drive" muted playsinline loop preload="none" disablepictureinpicture></video></div>
+<div class="story"><h1>Direkt ans Ziel. <span>Ohne Umladen.</span></h1><p>Stahlprofile, Maschinen und Anlagen. Vom Sauerland ins Ruhrgebiet und nach Norddeutschland.</p><a class="btn" href="#anfrage">Transport anfragen <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a></div>
+<div class="daylight" role="group" aria-label="Tageslicht und Wetter"><div class="bar"><time id="clock"></time><button id="live"><i></i>Live</button><button id="forecast" aria-controls="conditions" aria-expanded="false"></button><button id="motion" class="square"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button></div>
+<input id="hour" type="range" min="0" max="1440" step="1" aria-label="Uhrzeit">
+<div id="phases"><button value="morning">Morgen</button><button value="day">Tag</button><button value="dusk">Abendrot</button><button value="night">Nacht</button></div>
+<div id="conditions" hidden><label>Standort<select id="position"><option value="-1">Arnsberg</option><option value="0">Tour Hamburg</option><option value="1">Tour Bremen</option><option value="2">Tour Hannover</option></select></label><label>Wetter<select id="weather"><option value="auto">Aktuell vor Ort</option><option value="clear">Klar</option><option value="mist">Nebel</option><option value="rain">Regen</option></select></label><p id="observation"></p></div></div>
+</div><form id="anfrage" autocomplete="off" class="quick wrap"><h2>Ihre Strecke</h2><label>Abholung<input id="from" value="Arnsberg" placeholder="PLZ oder Ort" maxlength="70" required pattern=".*\S.*"></label><button id="swap" type="button" aria-label="Orte tauschen"><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg></button><label>Zustellung<input id="to" list="destinations" placeholder="PLZ oder Ort" maxlength="70" required pattern=".*\S.*"></label><button class="btn">Weiter <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></form>
+<div class="lanes wrap"><datalist id="destinations"></datalist><div id="targets"></div><output id="estimate" aria-live="polite"></output></div>
+<section id="actros" aria-label="Unser Actros"><div class="stage"><div class="lens">
+<img data-layer="day" loading="lazy" src="media/stage-day.webp" alt="Roter Mercedes-Benz Actros GigaSpace mit Rapido-Auflieger"><img data-layer="golden" loading="lazy" src="media/stage-golden.webp" alt=""><img data-layer="night" loading="lazy" src="media/stage-night.webp" alt=""><img data-layer="lamps" loading="lazy" src="media/stage-lamps.webp" alt="">
+<button class="spot" style="left:43%;top:40%" data-zoom="2" aria-label="GigaSpace-Fahrerhaus" aria-expanded="false"></button><span hidden>Das große Fahrerhaus mit Platz zum Stehen. Wer mehrere Tage unterwegs ist, soll sich hier zu Hause fühlen.</span>
+<button class="spot" style="left:45%;top:59.5%" data-zoom="2.4" data-macro aria-label="Front mit Stern" aria-expanded="false"></button><span hidden>Chromspangen, Stern, Rapido-Rot. So erkennt man uns auf der A&nbsp;46 schon im Rückspiegel.</span>
+<button class="spot" style="left:78%;top:46%" data-zoom="1.8" data-tall=".45" aria-label="Auflieger mit Flügel" aria-expanded="false"></button><span hidden>Welcher Auflieger passt, richtet sich nach Ihrer Ladung. Länge, Innenhöhe und Nutzlast klärt die Disposition vorab mit Ihnen.</span>
+<button class="spot" style="left:44.6%;top:73.6%" data-zoom="2.8" aria-label="HSK heißt Hochsauerland" aria-expanded="false"></button><span hidden>Hier starten unsere Lkw, und hier sitzt auch Ihre Disposition. <a href="tel:+4929324959000">02932 4959000</a></span></div>
+<img data-layer="grille" loading="lazy" src="media/stage-grille.webp" alt=""><div class="desk-bar"><div id="story"><h2>Das ist unser Actros.</h2><p>Rapido-Rot, GigaSpace-Fahrerhaus, Flügel auf dem Auflieger.</p></div>
+<div id="detail" hidden aria-live="polite"><h3></h3><p></p><div class="row"><button id="more">Nächstes Detail</button><button id="back">Ganzer Lkw</button></div></div>
+<div class="switches"><div id="mood" role="group" aria-label="Licht am Lkw"><button aria-pressed="true">Tag</button><button aria-pressed="false">Abendrot</button><button aria-pressed="false">Nacht</button></div><button id="beam" role="switch" aria-checked="false"><i></i>Scheinwerfer</button></div></div></div></section>
+<section id="leistungen"><div class="split"><div><h2>Was kommt auf die Ladefläche?</h2><p class="lead">Wie lang ist das längste Stahlprofil? Passt die Maschine durch das Hallentor? Nennen Sie uns die Maße und sagen Sie uns, wie an beiden Standorten geladen wird.</p></div>
+<div class="panel"><div class="row"><button class="tab" aria-pressed="true">Direkt mit Rapido</button><button class="tab" aria-pressed="false">Sammelgut</button></div><div id="compare" aria-live="polite"></div></div></div>
+<div class="spec"><div><span>Teil- und Komplettladungen</span><strong>ab 3.000 kg</strong><p>Für kleinere Sendungen klären Sie die Mitnahme bitte telefonisch.</p><a href="tel:+4929324959000">Disposition · 02932 4959000</a></div><dl>
+<dt>Ladung</dt><dd>Langgut, Stahlprofile, Maschinen und Anlagen</dd>
+<dt>Verkehrsgebiet</dt><dd>Von Arnsberg über die A 46 ins Ruhrgebiet und weiter in den Norden. Weitere Strecken auf Anfrage.</dd>
+<dt>Eiltransporte</dt><dd>Abholung und Liefertermin direkt mit der Disposition vereinbaren.</dd>
+<dt>Fahrzeugwahl</dt><dd>Für Ihre Ladung prüfen wir nutzbare Länge, Innenhöhe und Nutzlast des konkreten Aufliegers. Bitte nennen Sie auch das längste Einzelstück.</dd>
+<dt>Be- und Entladung</dt><dd>Wo stehen Kran oder Stapler? Brauchen Sie Zugang von der Seite, hinten oder von oben? Geben Sie das für beide Standorte an.</dd>
+<dt>Sonderanforderungen</dt><dd>Coilmulde, Gefahrgut, Sicherungsnachweise und Versicherungsschutz bitte vor Auftragserteilung mit der Disposition klären.</dd>
+<dt>Sendungsauskunft</dt><dd>Mit Ihrer Auftragsnummer erreichen Sie die Disposition unter <a href="tel:+4929324959000">02932 4959000</a>.</dd></dl></div></section><section id="flotte" class="fleet"><div class="split"><h2>Auf dem Hof in Müschede</h2><p>Hier stehen die echten: unsere Mercedes-Benz Actros an der Eduard-Stakemeier-Straße. Kommen Sie vorbei oder rufen Sie an, wenn Sie den passenden Auflieger suchen.</p></div><figure><button class="photo" data-pic="3" aria-label="Auflieger mit Rapido-Flügel vergrößern"><img loading="lazy" src="Ref-rapido-logistic-fuhrpark-003.jpg" alt="Weißer Auflieger mit Rapido-Flügel"><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg></button><figcaption>Auflieger mit Rapido-Flügel</figcaption></figure><div class="pair"><figure><button class="photo" data-pic="1" aria-label="Mercedes-Benz Actros am Standort Arnsberg vergrößern"><img loading="lazy" src="Ref-rapido-logistic-fuhrpark-001.jpg" alt="Mercedes-Benz Actros am Standort Arnsberg"><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg></button><figcaption>Müschede · Eduard-Stakemeier-Straße 8</figcaption></figure><figure><button class="photo" data-pic="4" aria-label="Ladungssicherung für den Maschinentransport vergrößern"><img loading="lazy" src="Ref-rapido-logistic-fuhrpark-004.jpg" alt="Ladungssicherung für den Maschinentransport"><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg></button><figcaption>Ladungssicherung für den Maschinentransport</figcaption></figure></div></section>
+<section class="driver split" id="fahrer"><figure><button class="photo" data-pic="2" aria-label="GigaSpace-Fahrerhäuser im Gegenlicht vergrößern"><img loading="lazy" src="Ref-rapido-logistic-fuhrpark-002.jpg" alt="GigaSpace-Fahrerhäuser im Gegenlicht"><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg></button><figcaption>GigaSpace-Fahrerhäuser im Gegenlicht</figcaption></figure><div><h2>Als Berufskraftfahrer in Arnsberg</h2><p>Willst du abends zurück in Arnsberg sein oder mehrere Tage Richtung Norden fahren? Schreib uns, welche Tour du suchst und welche Erfahrung du mit dem Sattelzug hast.</p><button class="btn" id="apply">Tour und Konditionen anfragen <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+<div><details open><summary>Wo bin ich unterwegs?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Unser Standort ist Arnsberg. Wir fahren im Nah- und Fernverkehr, vor allem zwischen Ruhrgebiet und Norddeutschland.</p></details><details><summary>Was muss ich mitbringen?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Sag uns, ob du den Führerschein CE hast und welche Strecken du bevorzugst. Erfahrung und Einstieg besprechen wir persönlich.</p></details><details><summary>Was gilt für meine Tour?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Frag uns nach Lohn und Spesen, Schichtbeginn, Heimkehr und festem Fahrzeug. Kläre auch, wer lädt und sichert und welche Nachweise du brauchst. Du erreichst uns unter <a href="tel:+4929324959000">02932 4959000</a>.</p></details><details><summary>Brauche ich einen Lebenslauf?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Für den ersten Kontakt reichen dein Vorname und eine Rückrufnummer. Bitte lade keine Dokumente hoch.</p></details></div></div></section>
+<section class="hub" id="portal">
+<div class="split"><h2>Ab Arnsberg auf die A&nbsp;46</h2>
+<p class="intro">Drei Beispiele nach Norden. Ihre Ware bleibt bis zum Ziel auf demselben Lkw. Den Stand Ihrer Sendung nennt Ihnen <a href="tel:+4929324959000">die Disposition</a>.</p></div>
+<div id="routePanel"><div class="desk"><div class="orders"><div id="list"></div></div>
+<div class="map"><div class="bar"><strong id="routeTitle"></strong><small id="source"></small></div>
+<div id="geo" role="region" aria-label="Streckenkarte"></div>
+<div class="camera"><button id="follow">Mitfahren</button><button id="pitch">3D-Ansicht</button><button id="overview">Gesamtroute</button><button id="explore" aria-pressed="false">Vollbild</button></div><small role="status" id="mapNotice"></small>
+<div id="waypoints"></div><small>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · OSRM · OpenFreeMap · OpenMapTiles · Natural Earth · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain © Mapzen</a></small></div><div id="metrics"></div></div>
+<div id="proof"><details><summary>Muster eines Ablieferbelegs · RL-2049<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+<article class="pod"><div class="bar"><img src="Wing.svg" width="172" alt="rapido-logistic"><strong>RL-2049</strong></div>
+<h3>Lieferschein</h3><div class="bar"><span>16.12.2026</span><span>Blatt 1 / 1</span></div>
+<div class="points"><p>Versandstelle<b>Arnsberg</b>Abfahrt 06:15 Uhr</p><p>Empfangsstelle<b>Bremen · Hemelingen</b>Ankunft 11:17 Uhr</p></div>
+<table><thead><tr><th>Packstücke</th><th>Bezeichnung</th><th>Gewicht</th></tr></thead><tbody><tr><td>6 Paletten</td><td>Maschinenteile</td><td>12.400 kg</td></tr></tbody></table>
+<p class="receipt">Wareneingang Bremen · 11:17 Uhr<b>Vollständig übernommen</b>Keine Abweichungen vermerkt.</p></article></details></div></div></section></main><footer id="kontakt"><div class="bar"><div><img class="black" src="Wing.svg" alt="rapido-logistic"><img class="white" src="Wing.svg#nacht" alt="rapido-logistic"></div><div>rapido-logistic GmbH<br>Eduard-Stakemeier-Straße 8<br>59757 Arnsberg</div><div><b>Disposition</b><br><a href="tel:+4929324959000">02932 4959000</a><br><a href="mailto:info@rapido-logistic.de">info@rapido-logistic.de</a></div><a href="#start">Nach oben <svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a></div>
+<details><summary>Impressum &amp; Datenschutz<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>rapido-logistic GmbH · Geschäftsführer Thorsten Richard Macioszek und Christian Jürgen Macioszek · Amtsgericht Arnsberg HRB 10002. Wetterdaten: Deutscher Wetterdienst. Wetter und Karte laden Daten von Bright Sky, OpenFreeMap und Amazon Web Services; dabei wird Ihre IP-Adresse übertragen. Ihre Angaben im Formular bleiben auf Ihrem Gerät, bis Sie die E-Mail selbst absenden. Fotos: rapido-logistic GmbH.</p></details><p class="draft">Entwurfsfassung – Beispieldaten, kein Live-Versand. Positionen und Fahrzeiten der Lkw sind berechnete Beispiele.</p></footer>
+<dialog aria-labelledby="title"><form id="wizard"><div class="bar"><small id="step"></small><button type="button" class="arrow" id="close" aria-label="Schließen"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button></div><h3 id="title"></h3><div id="fields" style="display:grid;gap:14px"></div><button class="btn" id="next"></button><button type="button" class="back">Zurück</button></form></dialog><dialog id="gallery" aria-label="Fuhrparkbilder"><div class="bar"><b></b><button aria-label="Bild schließen"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button></div><img alt=""><div class="bar"><button aria-label="Zurück"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button><output></output><button aria-label="Weiter"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></dialog>
+<script defer src="routes.js"></script><script defer src="light-engine.js"></script><script defer src="actros.js"></script><script defer src="dispatch.js"></script>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],root=document.documentElement;
+const berlin=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'});
+$('#menu').onclick=()=>{const open=$('#links').classList.toggle('open');$('#menu').setAttribute('aria-expanded',open);if(open)$('#links a').focus()};
+$('#links').onclick=()=>{if($('#links').classList.contains('open'))$('#menu').click()};
+$('#swap').onclick=()=>{const a=$('#from'),b=$('#to');[a.value,b.value]=[b.value,a.value]};
+all('.tab').forEach((b,i)=>b.onclick=()=>{
+ all('.tab').forEach(t=>t.setAttribute('aria-pressed',t===b));
+ $('#compare').innerHTML='<div class="track"><span>Abholung</span>'+(i?'<span>Depot</span><span>Depot</span>':'')+'<span>Ziel</span></div><p>'+(i?'An zwei Umschlaglagern wird umgeladen. Die Ware wechselt zwischen Nahverkehr, Hauptlauf und Zustellung.':'Die Ware bleibt bis zum Ziel auf demselben Lkw. Bei Teilladungen kann er weitere Ladestellen anfahren.')+'</p>'
+});$('.tab').click();
+const photos=all('.photo'),gallery=$('#gallery');
+let pic=0;
+function viewPhoto(i){
+ pic=(i+photos.length)%photos.length;
+ const img=photos[pic].querySelector('img');
+ $('#gallery img').src=img.src;$('#gallery img').alt=img.alt;
+ $('#gallery b').textContent=img.alt;$('#gallery output').textContent=(pic+1)+' / '+photos.length
+}
+photos.forEach((b,i)=>b.onclick=()=>{viewPhoto(i);gallery.showModal()});
+const [closePhoto,prevPhoto,nextPhoto]=all('#gallery button');
+closePhoto.onclick=()=>gallery.close();prevPhoto.onclick=()=>viewPhoto(pic-1);nextPhoto.onclick=()=>viewPhoto(pic+1);
+gallery.onkeydown=e=>{if(e.key==='ArrowRight')nextPhoto.click();if(e.key==='ArrowLeft')prevPhoto.click()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#links').classList.contains('open')){$('#menu').click();$('#menu').focus()}});
+
+const lanes={"Hamburg": 349, "Bremen": 257, "Hannover": 220};
+function estimate(){
+ const a=$('#from').value.trim(),b=$('#to').value.trim(),dest=[a,b].find(v=>v.toLowerCase()!=='arnsberg');
+ const key=Object.keys(lanes).find(k=>k.toLowerCase()===dest?.toLowerCase());
+ const hours=lanes[key]/70;
+ $('#estimate').textContent=!b?'Ab Arnsberg · A 46':key&&a.toLowerCase()==='arnsberg'?'Richtwert bis '+({Hamburg:'Altenwerder',Bremen:'Hemelingen',Hannover:'Messe-Nord'})[key]+' · '+lanes[key]+' km · ca. '+(Math.round(hours*2)/2).toLocaleString('de-DE')+' Std. bei Ø 70 km/h ohne Pausen':'Laufzeit nach Streckenprüfung';
+}
+for(const city in lanes){
+ $('#destinations').append(new Option(city,city));
+ const button=document.createElement('button');button.textContent=city;button.onclick=()=>{$('#from').value='Arnsberg';$('#to').value=city;estimate()};$('#targets').append(button)
+}
+$('#anfrage').oninput=estimate;$('#swap').addEventListener('click',estimate);estimate();
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const dialog=$('dialog'),fields=$('#fields');
+let steps,index,values,kind;
+const freight=[['Ihre Ladung',['Abholort','Zielort','Ladetermin|date','Transportgut','Gewicht in kg|number']],['Ihr Kontakt',['Ansprechperson','Telefon oder E-Mail','Firma?','Maße, Kran, Stapler oder Gefahrgut?']]];
+const job=[['Deine Tour',['Führerschein CE|Ja|In Ausbildung|Nein','Wunschstrecke|Nahverkehr|Fernverkehr|Beides','Schichtbeginn und Heimkehr?','Erfahrung, ADR, Kran oder Stapler?']],['Deine Kontaktdaten',['Vorname','Telefon|tel','Wann bist du erreichbar?','Fragen zu Lohn, Spesen und festem Fahrzeug?']]];
+const drafts={};
+function startFlow(type){
+ kind=type;index=0;values={};steps=type==='Transport'?freight:job;
+ if(type==='Transport')values={Abholort:$('#from').value,Zielort:$('#to').value};
+ const draft=drafts[kind];if(draft){const changed=type==='Transport'&&(values.Abholort!==draft.values.Abholort||values.Zielort!==draft.values.Zielort);values={...draft.values,...values};index=changed?0:draft.index}
+ dialog.showModal();render()
+}
+function render(){
+ fields.replaceChildren();$('.back').hidden=index===0||index>steps.length;
+ $('#step').textContent=(kind==='Fahrer'?'Fahreranfrage':'Transport')+' · '+Math.min(index+1,steps.length)+' / '+steps.length;
+ $('#next').textContent=index===steps.length-1?'Entwurf prüfen':'Weiter';
+ if(index>=steps.length){
+ const jobMode=kind==='Fahrer';
+ $('#title').textContent=jobMode?'Deine Nachricht an Rapido':'Ihre Transportanfrage';
+ const body=Object.entries(values).filter(([,v])=>v).map(([k,v])=>k.replace('?','')+': '+v).join('\n');
+ const p=document.createElement('p');p.textContent=body;
+ const note=document.createElement('strong');note.textContent=jobMode?'Noch nicht gesendet. Schick die Nachricht in deiner E-Mail-App ab.':'Noch nicht gesendet. Bitte senden Sie die Nachricht in Ihrem E-Mail-Programm ab.';
+ const mail=document.createElement('a');mail.className='btn';mail.textContent='E-Mail-Entwurf öffnen';
+ mail.href='mailto:info@rapido-logistic.de?subject='+encodeURIComponent(jobMode?'Fahreranfrage · '+values.Vorname:'Transport · '+values.Abholort+' – '+values.Zielort)+'&body='+encodeURIComponent(body);
+ const file=document.createElement('a');file.textContent='Angaben als Textdatei speichern';file.download='Rapido-'+kind+'.txt';file.href='data:text/plain;charset=utf-8,'+encodeURIComponent(body);
+ fields.append(note,p,mail,file);
+ $('#next').textContent='Entwurf schließen';mail.focus({preventScroll:true});dialog.scrollTop=0;return
+ }
+ const [heading,list]=steps[index];$('#title').textContent=heading;
+ for(const spec of list){
+ const [key,...opts]=spec.split('|'),label=document.createElement('label'),f=document.createElement(opts.length>1?'select':'input');label.textContent=key;
+ if(opts.length>1)opts.forEach(o=>f.add(new Option(o,o)));
+ else{f.type=opts[0]||'text';f.maxLength=90;if(f.type==='date')f.min=berlin.format(new Date()).slice(0,10);if(f.type==='number'){f.min=3000;f.oninput=()=>f.setCustomValidity(f.value&&+f.value<3000?'Unter 3.000 kg bitte die Disposition unter 02932 4959000 anrufen.':'')};if(f.type==='tel')f.pattern='(?=(?:[^0-9]*[0-9]){6})[+0-9 ]{6,25}';if(f.type==='text')f.pattern='.*\\S.*'}
+ f.name=key;f.required=!key.endsWith("?");f.autocomplete='off';if(key in values)f.value=values[key];label.append(f);fields.append(label);if(f.type==="number"){const help=document.createElement("small");help.innerHTML='Unter 3.000 kg bitte telefonisch anfragen · <a href="tel:+4929324959000">02932 4959000</a>';fields.append(help)}
+ }dialog.scrollTop=0;fields.querySelector('input,select').focus()
+}
+function save(){Object.assign(values,Object.fromEntries(new FormData($('#wizard'))))}
+$('.back').onclick=()=>{save();index--;render()};
+$('#close').onclick=()=>dialog.close();
+function remember(){if(index<steps.length)save();drafts[kind]={index,values:{...values}};if(kind==='Transport'){$('#from').value=values.Abholort;$('#to').value=values.Zielort;estimate()}}
+dialog.onclose=()=>{remember();fields.replaceChildren()};
+const reset=document.createElement('button');reset.type='button';reset.className='erase';reset.textContent='Eingaben löschen';$('#wizard').append(reset);
+reset.onclick=()=>{if(!confirm('Alle Angaben dieses Entwurfs löschen?'))return;index=0;values={};fields.replaceChildren();delete drafts[kind];if(kind==='Transport'){$('#from').value='Arnsberg';$('#to').value='';estimate()}render()};
+$('#wizard').onsubmit=e=>{
+ e.preventDefault();
+ if(index>=steps.length){dialog.close();return}
+ save();index++;render()
+};
+$('#apply').onclick=()=>startFlow('Fahrer');
+$('#anfrage').onsubmit=e=>{e.preventDefault();startFlow('Transport')};
+</script></body></html>
