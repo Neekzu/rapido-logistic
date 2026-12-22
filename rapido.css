@@ -42,7 +42,7 @@ nav{gap:clamp(20px,2.4vw,40px)}
 nav a,.login,.spec>div>a,footer .bar a{display:inline-flex;align-items:center;min-height:44px}
 .login{gap:10px}
 #menu{display:none}
-.hero{position:relative;isolation:isolate;color:#fff;background:#0d1013;height:calc(100svh - 132px);min-height:560px;max-height:max(560px,min(66vw,1180px));display:flex;align-items:flex-end;justify-content:space-between;gap:5vw;padding:0 var(--pad) 34px}
+.hero{position:relative;isolation:isolate;overflow:hidden;overflow:clip;color:#fff;background:#0d1013;height:calc(100svh - 132px);min-height:560px;max-height:max(560px,min(66vw,1180px));display:flex;align-items:flex-end;justify-content:space-between;gap:5vw;padding:0 var(--pad) 34px}
 .scene,.hero:after,.scene:before,.scene:after,#rain,#road{position:absolute;inset:0;width:100%;height:100%}
 .scene{z-index:-2;overflow:hidden}
 #road{display:block;object-fit:cover;object-position:50% 62%}
