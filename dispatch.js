@@ -20,7 +20,7 @@ function drizzle(t){
 }
 const position=el('position'),clock=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'});
 const start=performance.now(),rad=Math.PI/180,smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
-let sample=()=>null,sun,weatherSeq=0,choose=null,manual=null,sweep=0,track='',times={},phase='';
+let sample=()=>null,sun,weatherSeq=0,choose=null,manual=null,sweep=0,track='',times={},day=[],phase='';
 function point(){return sample(+position.value)||[8.0644,51.3967]}
 function berlinMinutes(){const d=new Date(),[h,m]=clock.format(d).split(':');return h*60+ +m+d.getSeconds()/60}
 // Sonnenstand am gewählten Ort für eine Berliner Uhrzeit in Minuten.
@@ -37,21 +37,22 @@ function solar(at){
  return {p,bearing,alt,dark,gold:warm*(turn<0?.8:1),blue:4*dark*(1-dark)*.3,lamps:1-smooth((alt+2)/8),x:50+44*Math.sin(bearing*rad)}
 }
 function sky(){
- const stops=[],day=Array.from({length:1440},(_,m)=>solar(m)),near=(from,to,alt)=>day.slice(from,to).reduce((best,v,i)=>Math.abs(v.alt-alt)<Math.abs(day[best].alt-alt)?from+i:best,from);
+ const stops=[];day=Array.from({length:1440},(_,m)=>solar(m));const near=(from,to,alt)=>day.slice(from,to).reduce((best,v,i)=>Math.abs(v.alt-alt)<Math.abs(day[best].alt-alt)?from+i:best,from);
  for(let m=0;m<=1440;m+=20){const s=day[m%1440],mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);stops.push('rgb('+mix(mix([176,208,232],[24,38,72],s.dark),[255,170,82],Math.min(1,s.gold*.9)).map(Math.round)+')')}
- const next='linear-gradient(90deg,'+stops+')';if(next!==track)hour.style.setProperty('--sky',track=next);
+ const next='linear-gradient(90deg,'+stops+')';if(next!==track){track=next;document.querySelectorAll('.hours').forEach(e=>e.style.setProperty('--sky',next))}
  const noon=day.reduce((best,v,i)=>v.alt>day[best].alt?i:best,0);
  times={morning:near(0,noon,2.5),day:noon,dusk:near(noon,1440,1.5),night:1380};
+ window.sky={day,times,at:()=>manual??berlinMinutes()}
 }
 function light(){
  if(obs&&Date.now()-obs.at>7200000)obs=null;
  const at=manual??berlinMinutes();sun=solar(at);
  const p=sun.p,w=weather.value==='auto'?obs?.kind||'clear':weather.value,was=root.hasAttribute('data-night'),night=sun.dark>(was?.46:.54);
- const stamp=String(Math.floor(at/60)).padStart(2,'0')+':'+String(Math.floor(at%60)).padStart(2,'0');sun.ui=+night;
+ const stamp=String(Math.floor(at/60)%24).padStart(2,'0')+':'+String(Math.floor(at%60)).padStart(2,'0');sun.ui=+night;sun.at=at;sun.day=day;
  if(document.activeElement!==hour||manual!==+hour.value)hour.value=at;
  hour.setAttribute('aria-valuetext',stamp+' Uhr');live.setAttribute('aria-pressed',manual===null);live.setAttribute('aria-label',manual===null?'Live-Licht in '+position.selectedOptions[0].text:'Zurück zum Live-Licht');
  el('clock').textContent=stamp;
- trigger.textContent=position.selectedOptions[0].text+' · '+(weather.value==='auto'?obs?obs.label+', '+obs.degrees:'Wetter':names[w]);
+ trigger.innerHTML='<span>'+position.selectedOptions[0].text+' · </span>'+(weather.value==='auto'?obs?obs.label+', '+obs.degrees:'Wetter':names[w]);
  el('observation').textContent=obs?obs.text:'Wetterdaten gerade nicht erreichbar';
  if(p!==phase){phase=p;phases.forEach(b=>b.setAttribute('aria-pressed',b.value===p))}
  if(root.dataset.period!==p)root.dataset.period=p;if(root.dataset.weather!==w)root.dataset.weather=w;root.toggleAttribute('data-night',night);
@@ -119,6 +120,7 @@ const trains=data.features.map(({geometry,properties:a},i)=>{
 });
 sample=i=>{const a=trains[i];return a?.pos(Math.min(a.km,a.initial+(performance.now()-start)*70/3600000))};
 choose=select;sky();light();refresh();
+addEventListener('rapido:lane',({detail:km})=>{const i=trains.findIndex(t=>Math.abs(t.km-km)<2);if(i>=0&&i!==selected)select(i)});
 function setFollow(v){follow=v;el('follow').setAttribute('aria-pressed',v);el('follow').textContent=v?'Folgen beenden':'Mitfahren';el('mapNotice').textContent=v?'Die Kamera folgt dem Lkw.':''}
 function overview(){
  setFollow(false);pitch=false;terrain();el('pitch').setAttribute('aria-pressed',false);
@@ -144,7 +146,7 @@ function select(i,initial=false){
  }
  if(map?.getLayer('active'))for(const layer of ['active','rim'])map.setFilter(layer,['==',['id'],i]);
  markers.forEach((m,k)=>m.getElement().setAttribute('aria-pressed',i===k));
- overview();terrain();tick(performance.now(),true);unroll();
+ overview();terrain();tick(performance.now(),true);unroll();dispatchEvent(new CustomEvent('rapido:route',{detail:i}));
 }
 // Die gewählte Strecke läuft einmal von Arnsberg bis zum Ziel.
 let drawing=0;
@@ -256,7 +258,7 @@ function init(){
  select(+position.value>=0?+position.value:selected,true);base();
 }
 for(const event of ['offline','online'])addEventListener(event,()=>{if(map)base()});
-function observeMap(){select(Math.max(0,+position.value));
+function observeMap(){select(+position.value>=0?+position.value:selected);
 new IntersectionObserver(([e])=>{visible=e.isIntersecting;wake();if(visible&&!ready){ready=true;geo.replaceChildren();init()}},{rootMargin:'200px'}).observe(geo);}
 let ticking=false;
 function run(now){

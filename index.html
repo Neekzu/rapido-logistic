@@ -9,20 +9,20 @@
 <div class="hero"><div class="scene" aria-hidden="true"><canvas id="road"></canvas><video id="drive" muted playsinline loop preload="none" disablepictureinpicture></video></div>
 <div class="story"><h1>Direkt ans Ziel. <span>Ohne Umladen.</span></h1><p>Stahlprofile, Maschinen und Anlagen. Vom Sauerland ins Ruhrgebiet und nach Norddeutschland.</p><a class="btn" href="#anfrage">Transport anfragen <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a></div>
 <div class="daylight" role="group" aria-label="Tageslicht und Wetter"><div class="bar"><time id="clock"></time><button id="live"><i></i>Live</button><button id="forecast" aria-controls="conditions" aria-expanded="false"></button><button id="motion" class="square"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button></div>
-<input id="hour" type="range" min="0" max="1440" step="1" aria-label="Uhrzeit">
-<div id="phases"><button value="morning">Morgen</button><button value="day">Tag</button><button value="dusk">Abendrot</button><button value="night">Nacht</button></div>
+<input id="hour" class="hours" type="range" min="0" max="1440" step="1" aria-label="Uhrzeit">
+<div id="phases" class="phases"><button value="morning">Morgen</button><button value="day">Tag</button><button value="dusk">Abendrot</button><button value="night">Nacht</button></div>
 <div id="conditions" hidden><label>Standort<select id="position"><option value="-1">Arnsberg</option><option value="0">Tour Hamburg</option><option value="1">Tour Bremen</option><option value="2">Tour Hannover</option></select></label><label>Wetter<select id="weather"><option value="auto">Aktuell vor Ort</option><option value="clear">Klar</option><option value="mist">Nebel</option><option value="rain">Regen</option></select></label><p id="observation"></p></div></div>
 </div><form id="anfrage" autocomplete="off" class="quick wrap"><h2>Ihre Strecke</h2><label>Abholung<input id="from" value="Arnsberg" placeholder="PLZ oder Ort" maxlength="70" required pattern=".*\S.*"></label><button id="swap" type="button" aria-label="Orte tauschen"><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg></button><label>Zustellung<input id="to" list="destinations" placeholder="PLZ oder Ort" maxlength="70" required pattern=".*\S.*"></label><button class="btn">Weiter <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></form>
-<div class="lanes wrap"><datalist id="destinations"></datalist><div id="targets"></div><output id="estimate" aria-live="polite"></output></div>
-<section id="actros" aria-label="Unser Actros"><div class="stage"><div class="lens">
+<div class="lanes wrap"><datalist id="destinations"></datalist><div id="ruler"><i class="tick"></i><div id="rig" aria-hidden="true"><i></i><div><img src="media/rig-tag.webp" width="640" height="151" alt=""><img src="media/rig-nacht.webp" width="640" height="151" alt=""></div></div><div id="targets"><span>Arnsberg</span></div></div><output id="estimate" aria-live="polite"></output></div>
+<section id="actros" aria-label="Unser Actros"><div class="stage"><div class="view"><div class="lens">
 <img data-layer="day" loading="lazy" src="media/stage-day.webp" alt="Roter Mercedes-Benz Actros GigaSpace mit Rapido-Auflieger"><img data-layer="golden" loading="lazy" src="media/stage-golden.webp" alt=""><img data-layer="night" loading="lazy" src="media/stage-night.webp" alt=""><img data-layer="lamps" loading="lazy" src="media/stage-lamps.webp" alt="">
 <button class="spot" style="left:43%;top:40%" data-zoom="2" aria-label="GigaSpace-Fahrerhaus" aria-expanded="false"></button><span hidden>Das große Fahrerhaus mit Platz zum Stehen. Wer mehrere Tage unterwegs ist, soll sich hier zu Hause fühlen.</span>
 <button class="spot" style="left:45%;top:59.5%" data-zoom="2.4" data-macro aria-label="Front mit Stern" aria-expanded="false"></button><span hidden>Chromspangen, Stern, Rapido-Rot. So erkennt man uns auf der A&nbsp;46 schon im Rückspiegel.</span>
 <button class="spot" style="left:78%;top:46%" data-zoom="1.8" data-tall=".45" aria-label="Auflieger mit Flügel" aria-expanded="false"></button><span hidden>Welcher Auflieger passt, richtet sich nach Ihrer Ladung. Länge, Innenhöhe und Nutzlast klärt die Disposition vorab mit Ihnen.</span>
-<button class="spot" style="left:44.6%;top:73.6%" data-zoom="2.8" aria-label="HSK heißt Hochsauerland" aria-expanded="false"></button><span hidden>Hier starten unsere Lkw, und hier sitzt auch Ihre Disposition. <a href="tel:+4929324959000">02932 4959000</a></span></div>
+<button class="spot" style="left:44.6%;top:73.6%" data-zoom="2.8" aria-label="HSK heißt Hochsauerland" aria-expanded="false"></button><span hidden>Hier starten unsere Lkw, und hier sitzt auch Ihre Disposition. <a href="tel:+4929324959000">02932 4959000</a></span></div></div>
 <img data-layer="grille" loading="lazy" src="media/stage-grille.webp" alt=""><div class="desk-bar"><div id="story"><h2>Das ist unser Actros.</h2><p>Rapido-Rot, GigaSpace-Fahrerhaus, Flügel auf dem Auflieger.</p></div>
 <div id="detail" hidden aria-live="polite"><h3></h3><p></p><div class="row"><button id="more">Nächstes Detail</button><button id="back">Ganzer Lkw</button></div></div>
-<div class="switches"><div id="mood" role="group" aria-label="Licht am Lkw"><button aria-pressed="true">Tag</button><button aria-pressed="false">Abendrot</button><button aria-pressed="false">Nacht</button></div><button id="beam" role="switch" aria-checked="false"><i></i>Scheinwerfer</button></div></div></div></section>
+<div class="switches" role="group" aria-label="Licht am Lkw"><div class="bar"><time id="stageTime"></time><button id="beam" role="switch" aria-checked="false">Scheinwerfer<i></i></button></div><input id="stageHour" class="hours" type="range" min="0" max="1440" step="5" aria-label="Uhrzeit am Actros"><div id="mood" class="phases"><button value="morning">Morgen</button><button value="day">Tag</button><button value="dusk">Abendrot</button><button value="night">Nacht</button></div></div></div></div></section>
 <section id="leistungen"><div class="split"><div><h2>Was kommt auf die Ladefläche?</h2><p class="lead">Wie lang ist das längste Stahlprofil? Passt die Maschine durch das Hallentor? Nennen Sie uns die Maße und sagen Sie uns, wie an beiden Standorten geladen wird.</p></div>
 <div class="panel"><div class="row"><button class="tab" aria-pressed="true">Direkt mit Rapido</button><button class="tab" aria-pressed="false">Sammelgut</button></div><div id="compare" aria-live="polite"></div></div></div>
 <div class="spec"><div><span>Teil- und Komplettladungen</span><strong>ab 3.000 kg</strong><p>Für kleinere Sendungen klären Sie die Mitnahme bitte telefonisch.</p><a href="tel:+4929324959000">Disposition · 02932 4959000</a></div><dl>
@@ -51,7 +51,7 @@
 <p class="receipt">Wareneingang Bremen · 11:17 Uhr<b>Vollständig übernommen</b>Keine Abweichungen vermerkt.</p></article></details></div></div></section></main><footer id="kontakt"><div class="bar"><div><img class="black" src="Wing.svg" alt="rapido-logistic"><img class="white" src="Wing.svg#nacht" alt="rapido-logistic"></div><div>rapido-logistic GmbH<br>Eduard-Stakemeier-Straße 8<br>59757 Arnsberg</div><div><b>Disposition</b><br><a href="tel:+4929324959000">02932 4959000</a><br><a href="mailto:info@rapido-logistic.de">info@rapido-logistic.de</a></div><a href="#start">Nach oben <svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a></div>
 <details><summary>Impressum &amp; Datenschutz<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>rapido-logistic GmbH · Geschäftsführer Thorsten Richard Macioszek und Christian Jürgen Macioszek · Amtsgericht Arnsberg HRB 10002. Wetterdaten: Deutscher Wetterdienst. Wetter und Karte laden Daten von Bright Sky, OpenFreeMap und Amazon Web Services; dabei wird Ihre IP-Adresse übertragen. Ihre Angaben im Formular bleiben auf Ihrem Gerät, bis Sie die E-Mail selbst absenden. Fotos: rapido-logistic GmbH.</p></details><p class="draft">Entwurfsfassung – Beispieldaten, kein Live-Versand. Positionen und Fahrzeiten der Lkw sind berechnete Beispiele.</p></footer>
 <dialog aria-labelledby="title"><form id="wizard"><div class="bar"><small id="step"></small><button type="button" class="arrow" id="close" aria-label="Schließen"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button></div><h3 id="title"></h3><div id="fields" style="display:grid;gap:14px"></div><button class="btn" id="next"></button><button type="button" class="back">Zurück</button></form></dialog><dialog id="gallery" aria-label="Fuhrparkbilder"><div class="bar"><b></b><button aria-label="Bild schließen"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button></div><img alt=""><div class="bar"><button aria-label="Zurück"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button><output></output><button aria-label="Weiter"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></dialog>
-<script defer src="routes.js"></script><script defer src="light-engine.js"></script><script defer src="actros.js"></script><script defer src="dispatch.js"></script>
+<script defer src="motion.js"></script><script defer src="routes.js"></script><script defer src="light-engine.js"></script><script defer src="actros.js"></script><script defer src="dispatch.js"></script><script defer src="strecke.js"></script>
 <script>
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],root=document.documentElement;
 const berlin=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'});
@@ -60,7 +60,7 @@ $('#links').onclick=()=>{if($('#links').classList.contains('open'))$('#menu').cl
 $('#swap').onclick=()=>{const a=$('#from'),b=$('#to');[a.value,b.value]=[b.value,a.value]};
 all('.tab').forEach((b,i)=>b.onclick=()=>{
  all('.tab').forEach(t=>t.setAttribute('aria-pressed',t===b));
- $('#compare').innerHTML='<div class="track"><span>Abholung</span>'+(i?'<span>Depot</span><span>Depot</span>':'')+'<span>Ziel</span></div><p>'+(i?'An zwei Umschlaglagern wird umgeladen. Die Ware wechselt zwischen Nahverkehr, Hauptlauf und Zustellung.':'Die Ware bleibt bis zum Ziel auf demselben Lkw. Bei Teilladungen kann er weitere Ladestellen anfahren.')+'</p>'
+ $('#compare').innerHTML='<div class="track"><i></i><span>Abholung</span>'+(i?'<span>Depot</span><span>Depot</span>':'')+'<span>Ziel</span></div><p>'+(i?'An zwei Umschlaglagern wird umgeladen. Die Ware wechselt zwischen Nahverkehr, Hauptlauf und Zustellung.':'Die Ware bleibt bis zum Ziel auf demselben Lkw. Bei Teilladungen kann er weitere Ladestellen anfahren.')+'</p>'
 });$('.tab').click();
 const photos=all('.photo'),gallery=$('#gallery');
 let pic=0;
@@ -76,16 +76,17 @@ closePhoto.onclick=()=>gallery.close();prevPhoto.onclick=()=>viewPhoto(pic-1);ne
 gallery.onkeydown=e=>{if(e.key==='ArrowRight')nextPhoto.click();if(e.key==='ArrowLeft')prevPhoto.click()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#links').classList.contains('open')){$('#menu').click();$('#menu').focus()}});
 
-const lanes={"Hamburg": 349, "Bremen": 257, "Hannover": 220};
+const lanes={Hannover:220,Bremen:257,Hamburg:349};
 function estimate(){
  const a=$('#from').value.trim(),b=$('#to').value.trim(),dest=[a,b].find(v=>v.toLowerCase()!=='arnsberg');
  const key=Object.keys(lanes).find(k=>k.toLowerCase()===dest?.toLowerCase());
- const hours=lanes[key]/70;
- $('#estimate').textContent=!b?'Ab Arnsberg · A 46':key&&a.toLowerCase()==='arnsberg'?'Richtwert bis '+({Hamburg:'Altenwerder',Bremen:'Hemelingen',Hannover:'Messe-Nord'})[key]+' · '+lanes[key]+' km · ca. '+(Math.round(hours*2)/2).toLocaleString('de-DE')+' Std. bei Ø 70 km/h ohne Pausen':'Laufzeit nach Streckenprüfung';
+ const hours=lanes[key]/70,direct=key&&a.toLowerCase()==='arnsberg';
+ $('#estimate').textContent=!b?'Ab Arnsberg · A 46':direct?'Richtwert bis '+({Hamburg:'Altenwerder',Bremen:'Hemelingen',Hannover:'Messe-Nord'})[key]+' · '+lanes[key]+' km · ca. '+(Math.round(hours*2)/2).toLocaleString('de-DE')+' Std. bei Ø 70 km/h ohne Pausen':'Laufzeit nach Streckenprüfung';
+ all('#targets button').forEach((t,i)=>{const on=!!direct&&t.textContent===key;t.setAttribute('aria-pressed',on);all('.tick')[i+1].classList.toggle('on',on)});dispatchEvent(new CustomEvent('rapido:lane',{detail:direct?lanes[key]:0}));
 }
 for(const city in lanes){
  $('#destinations').append(new Option(city,city));
- const button=document.createElement('button');button.textContent=city;button.onclick=()=>{$('#from').value='Arnsberg';$('#to').value=city;estimate()};$('#targets').append(button)
+ const button=document.createElement('button');button.textContent=city;const tick=document.createElement('i');tick.className='tick';for(const e of [button,tick])e.style.setProperty('--at',lanes[city]/349);$('#rig').before(tick);button.onclick=()=>{$('#from').value='Arnsberg';$('#to').value=city;estimate()};$('#targets').append(button)
 }
 $('#anfrage').oninput=estimate;$('#swap').addEventListener('click',estimate);estimate();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');

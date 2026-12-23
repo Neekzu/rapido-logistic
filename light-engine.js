@@ -1,7 +1,7 @@
 // Ein Lichtzustand für alles: Film, Himmel, Scheinwerfer und Seitenfarben folgen derselben Kurve.
 // Tag und Nacht liegen untereinander im selben Videobild und können dadurch nie auseinanderlaufen.
 (()=>{
- const scene=$('.scene'),pause=$('#motion'),screen=$('#road'),film=$('#drive'),draw=screen.getContext('2d',{alpha:false});
+ const scene=$('.scene'),ruler=$('#ruler'),pause=$('#motion'),screen=$('#road'),film=$('#drive'),draw=screen.getContext('2d',{alpha:false});
  const size=matchMedia('(max-width:800px)').matches?'m':innerWidth*devicePixelRatio>2000&&!navigator.connection?.saveData?'2560':'1920',url='media/fahrt-'+size;
  const now={dark:0,gold:0,blue:0,lamps:0,ui:0,x:50},goal={...now},soft={...now};
  let ready=false,active=false,held=false,loop=0,callback=0,last=0,worn='';
@@ -19,6 +19,9 @@
   // Texte springen im kürzesten Moment um, Nebentexte ziehen dafür kurz auf die Hauptfarbe.
   const strong=step((.5-Math.abs(now.ui-.5))*5),tone=(key,k)=>blend(blend(wear[key][0],wear[key][1],warm),blend(wear[key][2],wear[key][3],evening),k);
   for(const key in wear)css+=`--${key}:rgb(${(key==='ink'?tone(key,flip):key==='muted'?blend(tone(key,flip),tone('ink',flip),strong):tone(key,now.ui)).map(Math.round)});`;
+  // Glanz auf Karten und Schatten am Lkw nehmen dieselbe Sonne.
+  css+=`--glow:${blend(blend([255,250,240],[255,176,96],Math.min(1,now.gold*1.2)),[178,204,255],now.dark*(1-Math.min(1,now.gold))).map(Math.round).join(' ')};`;
+  ruler.style.setProperty('--dark',now.dark.toFixed(2));ruler.style.setProperty('--sun',now.x.toFixed(0));
   if(css!==worn)root.style.cssText=worn=css;
  }
  function paint(){
