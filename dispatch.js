@@ -1,5 +1,5 @@
-﻿(()=>{
-const el=id=>document.getElementById(id),weather=el('weather'),panel=el('conditions'),trigger=el('forecast'),hour=el('hour'),live=el('live'),phases=[...document.querySelectorAll('#phases button')];
+(()=>{
+const el=id=>document.getElementById(id),weather=el('weather'),panel=el('conditions'),trigger=el('forecast'),hour=el('hour'),live=el('live'),phases=[...document.querySelectorAll('#phases button')],modes=[...document.querySelectorAll('#daynight button')];
 const names={clear:'Klar',rain:'Regen',mist:'Nebel'};
 let restyle,obs,style,map,selected=0,follow=false,pitch=false,seq=0,visible=false,ready=false,markers=[],pins=[],offline=false;
 const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
@@ -42,7 +42,6 @@ function sky(){
  const next='linear-gradient(90deg,'+stops+')';if(next!==track){track=next;document.querySelectorAll('.hours').forEach(e=>e.style.setProperty('--sky',next))}
  const noon=day.reduce((best,v,i)=>v.alt>day[best].alt?i:best,0);
  times={morning:near(0,noon,2.5),day:noon,dusk:near(noon,1440,1.5),night:1380};
- window.sky={day,times,at:()=>manual??berlinMinutes()}
 }
 function light(){
  if(obs&&Date.now()-obs.at>7200000)obs=null;
@@ -50,11 +49,12 @@ function light(){
  const p=sun.p,w=weather.value==='auto'?obs?.kind||'clear':weather.value,was=root.hasAttribute('data-night'),night=sun.dark>(was?.46:.54);
  const stamp=String(Math.floor(at/60)%24).padStart(2,'0')+':'+String(Math.floor(at%60)).padStart(2,'0');sun.ui=+night;sun.at=at;sun.day=day;
  if(document.activeElement!==hour||manual!==+hour.value)hour.value=at;
- hour.setAttribute('aria-valuetext',stamp+' Uhr');live.setAttribute('aria-pressed',manual===null);live.setAttribute('aria-label',manual===null?'Live-Licht in '+position.selectedOptions[0].text:'Zurück zum Live-Licht');
+ hour.setAttribute('aria-valuetext',stamp+' Uhr');const now=manual===null&&weather.value==='auto';live.setAttribute('aria-pressed',now);live.setAttribute('aria-label',now?'Live-Licht in '+position.selectedOptions[0].text:'Zurück zum Live-Licht');
  el('clock').textContent=stamp;
  trigger.innerHTML='<span>'+position.selectedOptions[0].text+' · </span>'+(weather.value==='auto'?obs?obs.label+', '+obs.degrees:'Wetter':names[w]);
  el('observation').textContent=obs?obs.text:'Wetterdaten gerade nicht erreichbar';
  if(p!==phase){phase=p;phases.forEach(b=>b.setAttribute('aria-pressed',b.value===p))}
+ modes.forEach(b=>{const on=String((b.value==='night')===night);if(b.getAttribute('aria-pressed')!==on)b.setAttribute('aria-pressed',on)});
  if(root.dataset.period!==p)root.dataset.period=p;if(root.dataset.weather!==w)root.dataset.weather=w;root.toggleAttribute('data-night',night);
  const wet=w==='rain'&&!reduced.matches&&!document.hidden&&document.querySelector('.scene').getBoundingClientRect().bottom>0;
  canvas.hidden=!wet;if(wet&&!raining)rainFrame=requestAnimationFrame(drizzle);if(!wet)cancelAnimationFrame(rainFrame);raining=wet;
@@ -63,18 +63,23 @@ function light(){
  dispatchEvent(new CustomEvent('rapido:atmosphere',{detail:sun}));
 }
 // Lässt die Uhr sichtbar bis zur Zielzeit laufen, die Sonne wandert dabei mit.
+let aim=null;
 function travel(target,after){
+ aim=after;
  cancelAnimationFrame(sweep);
  const from=manual??berlinMinutes(),begin=performance.now(),ahead=(target-from+1440)%1440,way=ahead>840?ahead-1440:ahead,span=reduced.matches?0:Math.min(3600,1000+Math.abs(way)*4);
  const step=t=>{const u=span?Math.max(0,Math.min(1,(t-begin)/span)):1;manual=(from+way*smooth(u)+1440)%1440;if(u<1)sweep=requestAnimationFrame(step);else{manual=after;sweep=0}light()};
  step(begin);
 }
 hour.oninput=()=>{cancelAnimationFrame(sweep);sweep=0;manual=+hour.value;const before=phase;light();if(before!==phase)navigator.vibrate?.(8)};
-live.onclick=()=>{if(manual!==null)travel(berlinMinutes(),null)};
+live.onclick=()=>{weather.value='auto';if(manual!==null)travel(berlinMinutes(),null);else light()};
 phases.forEach(b=>b.onclick=()=>travel(times[b.value],times[b.value]));
+// Der Umschalter im Kopf führt immer zu vollem Tag oder tiefer Nacht.
+modes.forEach(b=>b.onclick=()=>{if(sun.p!==b.value||sweep)travel(times[b.value],times[b.value])});
 function toggle(open){panel.hidden=!open;trigger.setAttribute('aria-expanded',open)}
 trigger.onclick=()=>toggle(panel.hidden);
 document.addEventListener('click',e=>{if(!e.target.closest('.daylight'))toggle(false)});
+panel.parentElement.addEventListener('focusout',e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))toggle(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){toggle(false);trigger.focus()}});
 weather.onchange=light;
 async function refresh(){
@@ -94,7 +99,9 @@ function changePosition(i){if(+position.value===i)return;position.value=String(i
 position.onchange=()=>{obs=null;sky();if(+position.value>=0)choose?.(+position.value);light();refresh()};
 setInterval(()=>{if(!document.hidden)refresh()},240000);setInterval(()=>{if(!document.hidden&&!sweep)light()},5000);
 new IntersectionObserver(light).observe(document.querySelector('.hero'));
-document.addEventListener('visibilitychange',light);reduced.addEventListener('change',light);
+document.addEventListener('visibilitychange',light);
+// Wird Bewegung während der Fahrt durch den Tag abgeschaltet, gilt sofort das Ziel.
+reduced.addEventListener('change',()=>{if(sweep&&reduced.matches){cancelAnimationFrame(sweep);sweep=0;manual=aim}light()});
 let opened=false;
 function loadFile(src){return new Promise((ok,fail)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=fail;document.head.append(s)})}
 for(const event of ['offline','online'])addEventListener(event,()=>refresh());
@@ -121,7 +128,7 @@ const trains=data.features.map(({geometry,properties:a},i)=>{
 sample=i=>{const a=trains[i];return a?.pos(Math.min(a.km,a.initial+(performance.now()-start)*70/3600000))};
 choose=select;sky();light();refresh();
 addEventListener('rapido:lane',({detail:km})=>{const i=trains.findIndex(t=>Math.abs(t.km-km)<2);if(i>=0&&i!==selected)select(i)});
-function setFollow(v){follow=v;el('follow').setAttribute('aria-pressed',v);el('follow').textContent=v?'Folgen beenden':'Mitfahren';el('mapNotice').textContent=v?'Die Kamera folgt dem Lkw.':''}
+function setFollow(v){follow=v;el('follow').setAttribute('aria-pressed',v);el('follow').textContent=v?'Folgen beenden':'Lkw folgen';el('mapNotice').textContent=v?'Die Kamera folgt dem Lkw.':''}
 function overview(){
  setFollow(false);pitch=false;terrain();el('pitch').setAttribute('aria-pressed',false);
  map?.fitBounds(trains[selected].bounds,{padding:{top:55,right:85,bottom:40,left:52},duration:0,bearing:0,pitch:0});
@@ -212,6 +219,12 @@ async function base(localOnly=false){
  s.sources.heights={type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:13};
  const before=s.layers.findIndex(l=>l.type==='symbol');
  s.layers.splice(before<0?s.layers.length:before,0,{id:'relief',source:'heights',type:'hillshade',minzoom:10,paint:{'hillshade-illumination-anchor':'map','hillshade-exaggeration':.32}});
+ // Fehlende Zahlen in den Kartendaten: nur vergleichen, was vorhanden ist, sonst meldet der Karten-Worker Fehler.
+ const guard=f=>!Array.isArray(f)?f:/^[<>]=?$/.test(f[0])&&f[1]?.[0]==='get'?['all',['has',f[1][1]],f]:f.map(guard);
+ for(const l of s.layers){
+  if(l.filter)l.filter=guard(l.filter);
+  if(l.type==='fill-extrusion')for(const k of ['fill-extrusion-base','fill-extrusion-height'])if(l.paint?.[k]?.[0]==='get')l.paint[k]=['coalesce',l.paint[k],0];
+ }
  for(const l of s.layers)if(l.layout?.['text-field']&&/name/.test(JSON.stringify(l.layout['text-field'])))l.layout['text-field']=['coalesce',['get','name:de'],['get','name:latin'],['get','name']];
  offline=false;
  }catch{}

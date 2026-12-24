@@ -1,11 +1,17 @@
 // Ein Lichtzustand für alles: Film, Himmel, Scheinwerfer und Seitenfarben folgen derselben Kurve.
 // Tag und Nacht liegen untereinander im selben Videobild und können dadurch nie auseinanderlaufen.
+// Beim Öffnen fährt der Actros einmal ein, danach läuft die Fahrt nahtlos als Schleife weiter.
 (()=>{
- const scene=$('.scene'),ruler=$('#ruler'),pause=$('#motion'),screen=$('#road'),film=$('#drive'),draw=screen.getContext('2d',{alpha:false});
- const size=matchMedia('(max-width:800px)').matches?'m':innerWidth*devicePixelRatio>2000&&!navigator.connection?.saveData?'2560':'1920',url='media/fahrt-'+size;
+ const scene=$('.scene'),pause=$('#motion'),screen=$('#road'),drive=$('#drive'),arrive=$('#arrive'),draw=screen.getContext('2d',{alpha:false});
+ const tall=matchMedia('(max-width:800px) and (max-aspect-ratio:1/1)'),pick=()=>'media/fahrt-'+(tall.matches?'m':innerWidth*devicePixelRatio>2000&&!navigator.connection?.saveData?'2560':'1920');
+ let url=pick();
  const now={dark:0,gold:0,blue:0,lamps:0,ui:0,x:50},goal={...now},soft={...now};
- let ready=false,active=false,held=false,loop=0,callback=0,last=0,worn='';
- const posters=['Tag','Nacht'].map(name=>Object.assign(new Image(),{src:url+name+'.webp'}));
+ let film=arrive,ready=false,active=false,held=false,loop=0,callback=0,last=0,worn='',shown=false,lost=false;
+ const still=part=>['Tag','Nacht'].map(name=>Object.assign(new Image(),{src:url+part+name+'.webp'}));
+ let posters=still(reduced.matches?'':'-ein');if(reduced.matches)film=drive;
+ function show(){posters=still('');Promise.all(posters.map(p=>p.decode())).then(paint,()=>{})}
+ // Wechsel von der Einfahrt in die Schleife: das letzte Bild bleibt stehen, bis das nächste da ist.
+ function settle(){if(film===drive)return;if(callback)arrive.cancelVideoFrameCallback?arrive.cancelVideoFrameCallback(callback):cancelAnimationFrame(callback);callback=0;film=drive;arrive.pause();if(!arrive.currentTime)show();update()}
  // Helle und dunkle Seitenfarben, jeweils mit ihrer Stimmung bei tiefer Sonne.
  const wear={
   paper:['eff1f2','f5ece2','0b0d10','141b2a'],surface:['ffffff','fffaf5','121519','1b2436'],ink:['14171a','1a1613','f3f5f6','f5f3f1'],
@@ -19,15 +25,15 @@
   // Texte springen im kürzesten Moment um, Nebentexte ziehen dafür kurz auf die Hauptfarbe.
   const strong=step((.5-Math.abs(now.ui-.5))*5),tone=(key,k)=>blend(blend(wear[key][0],wear[key][1],warm),blend(wear[key][2],wear[key][3],evening),k);
   for(const key in wear)css+=`--${key}:rgb(${(key==='ink'?tone(key,flip):key==='muted'?blend(tone(key,flip),tone('ink',flip),strong):tone(key,now.ui)).map(Math.round)});`;
-  // Glanz auf Karten und Schatten am Lkw nehmen dieselbe Sonne.
+  // Glanz auf Karten nimmt dieselbe Sonne.
   css+=`--glow:${blend(blend([255,250,240],[255,176,96],Math.min(1,now.gold*1.2)),[178,204,255],now.dark*(1-Math.min(1,now.gold))).map(Math.round).join(' ')};`;
-  ruler.style.setProperty('--dark',now.dark.toFixed(2));ruler.style.setProperty('--sun',now.x.toFixed(0));
   if(css!==worn)root.style.cssText=worn=css;
  }
  function paint(){
   if(!active||document.hidden)return;
   const live=film.readyState>=2&&!reduced.matches;
-  if(!live&&(film.currentTime>0&&!reduced.matches||!posters.every(p=>p.complete&&p.naturalWidth)))return;
+  if(!live&&(shown&&!reduced.matches||!posters.every(p=>p.complete&&p.naturalWidth)))return;
+  if(live)shown=true;
   const w=live?film.videoWidth:posters[0].naturalWidth,h=live?film.videoHeight/2:posters[0].naturalHeight;
   if(w!==screen.width||h!==screen.height){screen.width=w;screen.height=h}
   const night=()=>draw.drawImage(live?film:posters[1],0,live?h:0,w,h,0,0,w,h);
@@ -59,15 +65,26 @@
   if(!loop)paint();
   callback=film.requestVideoFrameCallback?film.requestVideoFrameCallback(frame):requestAnimationFrame(frame);
  }
+ const load=v=>{if(!v.src){v.preload='auto';v.src=url+(v===arrive?'-ein':'')+'.mp4'}};
  function update(){
-  pause.hidden=reduced.matches;pause.setAttribute('aria-label',held?'Fahrt starten':'Fahrt anhalten');
+  pause.hidden=reduced.matches||lost;pause.setAttribute('aria-label',held?'Fahrt starten':'Fahrt anhalten');
   pause.querySelector('use').setAttribute('href',held?'#i-play':'#i-pause');
-  if(!active||document.hidden||held||reduced.matches){film.pause();paint();return}
-  if(!film.src)film.src=url+'.mp4';
-  paint();film.play().then(()=>callback||frame()).catch(e=>{if(e.name!=='AbortError'){held=true;update()}});
+  if(!active||document.hidden||held||lost||reduced.matches){film.pause();paint();return}
+  load(film);paint();const v=film;
+  v.play().then(()=>{if(v===film&&!callback)frame()}).catch(e=>{if(e.name==='NotAllowedError'){held=true;if(!shown)show();update()}});
  }
+ arrive.onplaying=()=>load(drive);arrive.onended=settle;
  // Manche Browser spielen Filme nur mit Teilabrufen; dann wird die Datei am Stück geladen.
- film.onerror=()=>film.src.startsWith('blob:')||fetch(url+'.mp4').then(r=>r.ok?r.blob():Promise.reject()).then(b=>{film.src=URL.createObjectURL(b);held=false;update()}).catch(()=>{});
+ for(const v of [arrive,drive])v.onerror=()=>{
+  const fail=()=>{if(v===arrive)settle();else{lost=true;shown=false;show();update()}};
+  if(v.src.startsWith('blob:'))return fail();
+  fetch(v.src).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{v.src=URL.createObjectURL(b);if(v===film)update()}).catch(fail)
+ };
+ // Handy gedreht: Der Bildausschnitt fürs Hochformat passt nicht ins Querformat und umgekehrt.
+ tall.addEventListener('change',()=>{
+  const at=drive.currentTime;url=pick();shown=false;show();settle();if(!drive.src)return;
+  drive.src=url+'.mp4';drive.onloadedmetadata=()=>{drive.onloadedmetadata=null;drive.currentTime=at};drive.onseeked=()=>{drive.onseeked=null;paint()};update()
+ });
  pause.onclick=()=>{held=!held;update()};
  addEventListener('rapido:atmosphere',({detail:d})=>{
   for(const key in goal)goal[key]=d[key];
@@ -76,5 +93,5 @@
  });
  Promise.all(posters.map(p=>p.decode())).then(paint,()=>{});
  new IntersectionObserver(([e])=>{active=e.isIntersecting;update()}).observe(scene);
- reduced.addEventListener('change',update);document.addEventListener('visibilitychange',update);
+ reduced.addEventListener('change',()=>{if(reduced.matches){settle();shown=false;show()}update()});document.addEventListener('visibilitychange',update);
 })();
